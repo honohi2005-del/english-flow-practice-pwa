@@ -6,7 +6,9 @@
   const PREGENERATED_AUDIO_ROOT = "./audio/tts/en-US-RyanPiper";
   const PREGENERATED_AUDIO_LIMIT = 600;
   const GEMINI_PARAGRAPH_AUDIO_ROOT = "./audio/tts/gemini-paragraphs";
+  const GEMINI_PARAGRAPH_MALE_AUDIO_ROOT = "./audio/tts/gemini-paragraphs-male";
   const GEMINI_PARAGRAPH_AUDIO_LIMIT = 900;
+  const GEMINI_PARAGRAPH_MALE_AUDIO_LIMIT = 1200;
   const START_INDEX_STORAGE_KEY = "english-flow-practice-start-index-v2";
   const PARAGRAPH_START_INDEX_STORAGE_KEY = START_INDEX_STORAGE_KEY + "-paragraphs";
   const PRACTICE_MODE_STORAGE_KEY = "english-flow-practice-mode-v1";
@@ -1391,6 +1393,9 @@ function buildFlow(text, index, stressWords = [], isParagraphSentence = false) {
 
   function getNarrationAudioUrl(sentence) {
     if (!sentence) return "";
+    if (sentence.id > GEMINI_PARAGRAPH_AUDIO_LIMIT && sentence.id <= GEMINI_PARAGRAPH_MALE_AUDIO_LIMIT) {
+      return GEMINI_PARAGRAPH_MALE_AUDIO_ROOT + "/" + String(sentence.id) + ".mp3";
+    }
     if (sentence.id > PREGENERATED_AUDIO_LIMIT && sentence.id <= GEMINI_PARAGRAPH_AUDIO_LIMIT) {
       return GEMINI_PARAGRAPH_AUDIO_ROOT + "/" + String(sentence.id) + ".mp3";
     }

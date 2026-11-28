@@ -1,4 +1,4 @@
-const CACHE_NAME = "english-flow-practice-v48";
+const CACHE_NAME = "english-flow-practice-v49";
   const AUDIO_CACHE_NAME = "english-flow-practice-audio-v4";
 const APP_SHELL = [
   "./",
@@ -6,6 +6,7 @@ const APP_SHELL = [
   "./styles.css?v=28",
   "./sentences.js",
   "./paragraphs.js",
+  "./paragraphs-extra.js",
     "./vowel-advice.js",
   "./speech-voice.js",
   "./pronunciation-tips.js",
@@ -74,7 +75,7 @@ const APP_SHELL = [
   "./google-drive-config.js",
   "./google-drive-sync.js?v=40",
     "./startup.js?v=30",
-  "./app.js?v=42",
+  "./app.js?v=43",
   "./audio/tts-manifest.json",
   "./site.webmanifest?v=3",
   "./icons/icon.svg",
