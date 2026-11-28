@@ -161,7 +161,42 @@ button:focus-visible {
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  margin-bottom: 30px;
+  margin-bottom: 14px;
+}
+
+.practice-mode-toggle {
+  display: flex;
+  width: fit-content;
+  gap: 4px;
+  margin: 0 0 18px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.62);
+}
+
+.practice-mode-button {
+  min-height: 40px;
+  padding: 8px 15px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.practice-mode-button.is-active {
+  background: var(--cyan-deep);
+  color: #fff;
+}
+
+.practice-mode-button:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 2px;
 }
 
 .recorded-filter {
@@ -250,6 +285,12 @@ button:focus-visible {
   line-height: 1.08;
   letter-spacing: -0.055em;
   font-weight: 800;
+}
+
+.practice-card h2.is-paragraph {
+  font-size: clamp(1.55rem, 3.3vw, 2.25rem);
+  line-height: 1.48;
+  letter-spacing: -0.025em;
 }
 
 .sentence-actions {
@@ -720,6 +761,16 @@ button:focus-visible {
   line-height: 1.8;
 }
 
+.paragraph-flow-sentence {
+  display: block;
+}
+
+.paragraph-flow-sentence + .paragraph-flow-sentence {
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line-dark);
+}
+
 .flow-chunk {
   color: #fff;
   text-decoration: underline;
@@ -841,6 +892,11 @@ button:focus-visible {
     font-size: clamp(1.9rem, 9.3vw, 3rem);
   }
 
+  .practice-card h2.is-paragraph {
+    font-size: clamp(1.45rem, 6vw, 2.05rem);
+    line-height: 1.5;
+  }
+
   .recording-panel {
     grid-template-columns: 1fr;
   }
@@ -867,6 +923,14 @@ button:focus-visible {
 }
 
 @media (max-width: 520px) {
+  .practice-mode-toggle {
+    width: 100%;
+  }
+
+  .practice-mode-button {
+    flex: 1;
+  }
+
   .recorded-filter {
     align-items: flex-start;
     flex-direction: column;

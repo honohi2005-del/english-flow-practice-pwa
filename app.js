@@ -1,10 +1,42 @@
 (() => {
   "use strict";
 
-  const sentences = Array.isArray(window.SENTENCES) ? window.SENTENCES : [];
+  const sentenceExamples = Array.isArray(window.SENTENCES) ? window.SENTENCES : [];
+  const paragraphExamples = Array.isArray(window.PARAGRAPHS) ? window.PARAGRAPHS : [];
   const PREGENERATED_AUDIO_ROOT = "./audio/tts/en-US-RyanPiper";
   const PREGENERATED_AUDIO_LIMIT = 600;
+  const GEMINI_PARAGRAPH_AUDIO_ROOT = "./audio/tts/gemini-paragraphs";
+  const GEMINI_PARAGRAPH_AUDIO_LIMIT = 900;
   const START_INDEX_STORAGE_KEY = "english-flow-practice-start-index-v2";
+  const PARAGRAPH_START_INDEX_STORAGE_KEY = START_INDEX_STORAGE_KEY + "-paragraphs";
+  const PRACTICE_MODE_STORAGE_KEY = "english-flow-practice-mode-v1";
+
+  function readPracticeMode() {
+    try {
+      return window.localStorage.getItem(PRACTICE_MODE_STORAGE_KEY) === "paragraphs"
+        ? "paragraphs"
+        : "sentences";
+    } catch {
+      return "sentences";
+    }
+  }
+
+  function rememberPracticeMode(mode) {
+    try {
+      window.localStorage.setItem(PRACTICE_MODE_STORAGE_KEY, mode);
+    } catch {
+      // Storage may be unavailable without affecting the current practice session.
+    }
+  }
+
+  let practiceMode = readPracticeMode();
+  let sentences = practiceMode === "paragraphs" ? paragraphExamples : sentenceExamples;
+
+  function activeStartIndexStorageKey() {
+    return practiceMode === "paragraphs"
+      ? PARAGRAPH_START_INDEX_STORAGE_KEY
+      : START_INDEX_STORAGE_KEY;
+  }
 
   function randomUnit() {
     if (window.crypto && typeof window.crypto.getRandomValues === "function") {
@@ -47,7 +79,7 @@
 
   function readLastStartIndex() {
     try {
-      const stored = Number.parseInt(window.localStorage.getItem(START_INDEX_STORAGE_KEY), 10);
+      const stored = Number.parseInt(window.localStorage.getItem(activeStartIndexStorageKey()), 10);
       return Number.isInteger(stored) && stored >= 0 && stored < sentences.length ? stored : -1;
     } catch {
       return -1;
@@ -56,14 +88,16 @@
 
   function rememberStartIndex(index) {
     try {
-      window.localStorage.setItem(START_INDEX_STORAGE_KEY, String(index));
+      window.localStorage.setItem(activeStartIndexStorageKey(), String(index));
     } catch {
       // Private browsing or a restricted storage policy should not block practice.
     }
   }
 
   function getInitialSentenceIndex() {
-    const preselected = Number(window.__INITIAL_SENTENCE_INDEX__);
+    const preselected = practiceMode === "sentences"
+      ? Number(window.__INITIAL_SENTENCE_INDEX__)
+      : -1;
     if (
       Number.isInteger(preselected) &&
       preselected > 0 &&
@@ -82,6 +116,10 @@
   const initialSentenceIndex = getInitialSentenceIndex();
   const sentenceHeading = document.getElementById("sentence-heading");
   const sentenceCount = document.getElementById("sentence-count");
+  const sentenceModeButton = document.getElementById("sentence-mode-button");
+  const paragraphModeButton = document.getElementById("paragraph-mode-button");
+  const flowDescription = document.getElementById("flow-description");
+  const flowNote = document.getElementById("flow-note");
   const recordedOnlyToggle = document.getElementById("recorded-only-toggle");
   const recordedOnlyStatus = document.getElementById("recorded-only-status");
   const recordedOnlyEmpty = document.getElementById("recorded-only-empty");
@@ -537,7 +575,20 @@
     return [first, ...rest];
   }
 
-function buildFlow(text, index, stressWords = []) {
+function buildFlow(text, index, stressWords = [], isParagraphSentence = false) {
+  if (practiceMode === "paragraphs" && !isParagraphSentence) {
+    const paragraphSentences = String(text).match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [];
+    if (paragraphSentences.length > 1) {
+      return paragraphSentences
+        .map((part) => (
+          '<span class="paragraph-flow-sentence">' +
+          buildFlow(part.trim(), index, stressWords, true) +
+          "</span>"
+        ))
+        .join("");
+    }
+  }
+
   const renderFlowChunk = (chunk, strong = false) => {
     const className = strong ? "flow-chunk strong" : "flow-chunk";
     const content = stressWords.length
@@ -546,7 +597,7 @@ function buildFlow(text, index, stressWords = []) {
     return '<span class="' + className + '">' + content + "</span>";
   };
 
-    if (index === 296) {
+    if (practiceMode === "sentences" && index === 296) {
       return [
         renderFlowChunk("Individual experiences", true),
         '<span class="flow-arrow" aria-hidden="true">／</span>',
@@ -1126,6 +1177,7 @@ function buildFlow(text, index, stressWords = []) {
     sentenceHeading.innerHTML = stressWords.length
       ? renderHighlightedSentence(sentence.text, stressWords)
       : escapeHtml(sentence.text);
+    sentenceHeading.classList.toggle("is-paragraph", practiceMode === "paragraphs");
     const visiblePosition = visibleIndexes.indexOf(state.index);
     const displayedPosition = state.recordedOnly
       ? visiblePosition + 1
@@ -1134,7 +1186,20 @@ function buildFlow(text, index, stressWords = []) {
       ? visibleIndexes.length
       : sentences.length;
     sentenceCount.textContent = displayedPosition + " / " + displayedTotal;
-    sentenceNumber.textContent = "No. " + String(sentence.id).padStart(3, "0");
+    sentenceNumber.textContent = practiceMode === "paragraphs"
+      ? "段落 No. " + String(sentence.id).padStart(3, "0")
+      : "No. " + String(sentence.id).padStart(3, "0");
+    if (flowDescription) {
+      flowDescription.textContent = practiceMode === "paragraphs"
+        ? "段落を一文ずつ表示し、内容語を少し強く、機能語を短くつなげます。"
+        : "内容語を少し強く、機能語を短くつなげます。";
+    }
+    if (flowNote) {
+      flowNote.textContent = practiceMode === "paragraphs"
+        ? "「／」で軽く区切り、文末ではひと呼吸置きながら、段落全体を自然につなげて読みましょう。"
+        : "画面の「／」の位置で軽く区切り、意味のまとまりを保ちながら、単語を一つずつ同じ長さで読まないのがポイントです。";
+    }
+    updatePracticeModeUi();
     updateRecordedOnlyUi();
 
     tipsList.innerHTML = tips
@@ -1191,6 +1256,49 @@ function buildFlow(text, index, stressWords = []) {
     rememberStartIndex(nextIndex);
     render();
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function updatePracticeModeUi() {
+    [
+      [sentenceModeButton, "sentences"],
+      [paragraphModeButton, "paragraphs"],
+    ].forEach(([button, mode]) => {
+      if (!button) return;
+      button.setAttribute("aria-pressed", String(practiceMode === mode));
+      button.classList.toggle("is-active", practiceMode === mode);
+    });
+  }
+
+  function switchPracticeMode(mode) {
+    if (mode === practiceMode) return;
+    if (![
+      "sentences",
+      "paragraphs",
+    ].includes(mode)) return;
+    if (
+      state.recording.recorder ||
+      state.recording.pending ||
+      state.recording.saving
+    ) {
+      updateVoiceStatus("録音の保存が終わってから練習モードを切り替えてください。");
+      return;
+    }
+
+    cancelRecordingModelSequence();
+    stopNarration();
+    practiceMode = mode;
+    sentences = practiceMode === "paragraphs" ? paragraphExamples : sentenceExamples;
+    rememberPracticeMode(practiceMode);
+    state.recordedOnly = false;
+    state.recordedSequenceRecords = null;
+    state.index = randomSentenceIndex([0, readLastStartIndex()]);
+    rememberStartIndex(state.index);
+    if (recordedOnlyToggle) {
+      recordedOnlyToggle.checked = false;
+    }
+    updatePracticeModeUi();
+    render();
+    void loadRecordedSentenceIds();
   }
 
   function updateVoiceStatus(message) {
@@ -1282,9 +1390,11 @@ function buildFlow(text, index, stressWords = []) {
   }
 
   function getNarrationAudioUrl(sentence) {
-    if (!sentence || sentence.id > PREGENERATED_AUDIO_LIMIT) {
-      return "";
+    if (!sentence) return "";
+    if (sentence.id > PREGENERATED_AUDIO_LIMIT && sentence.id <= GEMINI_PARAGRAPH_AUDIO_LIMIT) {
+      return GEMINI_PARAGRAPH_AUDIO_ROOT + "/" + String(sentence.id) + ".mp3";
     }
+    if (sentence.id > PREGENERATED_AUDIO_LIMIT) return "";
     return PREGENERATED_AUDIO_ROOT + "/" + String(sentence.id).padStart(3, "0") + ".mp3";
   }
 
@@ -1881,6 +1991,12 @@ function buildFlow(text, index, stressWords = []) {
   }
 
   nextButton.addEventListener("click", nextSentence);
+  if (sentenceModeButton) {
+    sentenceModeButton.addEventListener("click", () => switchPracticeMode("sentences"));
+  }
+  if (paragraphModeButton) {
+    paragraphModeButton.addEventListener("click", () => switchPracticeMode("paragraphs"));
+  }
   speakButton.addEventListener("click", speakCurrentSentence);
   recordButton.addEventListener("click", toggleRecording);
   deleteRecordingButton.addEventListener("click", deleteCurrentRecording);
@@ -1927,7 +2043,7 @@ function buildFlow(text, index, stressWords = []) {
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js?v=37", {
+    navigator.serviceWorker.register("./sw.js?v=39", {
         scope: "./",
         updateViaCache: "none",
       }).then((registration) => {

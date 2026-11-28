@@ -8,11 +8,11 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="発音練習" />
-  <meta name="description" content="英会話で使いやすい600例文を、発音のコツと音声で練習するPWA。" />
+  <meta name="description" content="英会話で使いやすい600の例文と300の会話パラグラフを、発音のコツと音声で練習するPWA。" />
     <link rel="manifest" href="./site.webmanifest?v=3" />
     <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-    <link rel="stylesheet" href="./styles.css?v=27" />
+    <link rel="stylesheet" href="./styles.css?v=28" />
     <title>英語の発音練習</title>
   </head>
   <body>
@@ -21,7 +21,7 @@
         <div>
           <p class="eyebrow">英語練習</p>
           <h1>英語の発音練習</h1>
-          <p class="lede">会話で使いやすい例文を、英語らしいリズムで声に出して練習します。</p>
+          <p class="lede">1文ずつでも、3文の会話パラグラフでも、英語らしいリズムで声に出して練習できます。</p>
         </div>
         <button class="icon-button" id="install-button" type="button" hidden aria-label="アプリをインストール">
           ホーム画面に追加
@@ -32,6 +32,14 @@
         <div class="card-meta">
           <span class="badge">RANDOM PRACTICE</span>
           <span id="sentence-count">— / 600</span>
+        </div>
+        <div class="practice-mode-toggle" role="group" aria-label="練習する単位">
+          <button class="practice-mode-button" id="sentence-mode-button" type="button" aria-pressed="true">
+            1文ずつ
+          </button>
+          <button class="practice-mode-button" id="paragraph-mode-button" type="button" aria-pressed="false">
+            パラグラフ
+          </button>
         </div>
         <div class="recorded-filter" aria-label="例文の表示切り替え">
           <label class="recorded-filter-toggle">
@@ -150,18 +158,19 @@
           </section>
           <div class="flow-advice">
             <p class="flow-label">英語の流れ</p>
-            <p class="flow-description">内容語を少し強く、機能語を短くつなげます。</p>
+            <p class="flow-description" id="flow-description">内容語を少し強く、機能語を短くつなげます。</p>
             <div class="flow-example" id="flow-example"></div>
-            <p class="flow-note">画面の「／」の位置で軽く区切り、意味のまとまりを保ちながら、単語を一つずつ同じ長さで読まないのがポイントです。</p>
+            <p class="flow-note" id="flow-note">画面の「／」の位置で軽く区切り、意味のまとまりを保ちながら、単語を一つずつ同じ長さで読まないのがポイントです。</p>
           </div>
         </article>
       </section>
 
       <footer class="footer-note">
-        <span>600 SENTENCES</span>
+        <span>600 SENTENCES · 300 PARAGRAPHS</span>
       </footer>
     </main>
     <script src="./sentences.js"></script>
+    <script src="./paragraphs.js"></script>
     <script src="./vowel-advice.js"></script>
     <script src="./startup.js?v=30"></script>
     <script src="./speech-voice.js"></script>
@@ -231,6 +240,6 @@
     <script src="./google-drive-config.js"></script>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
     <script src="./google-drive-sync.js?v=40"></script>
-    <script src="./app.js?v=40"></script>
+    <script src="./app.js?v=42"></script>
   </body>
 </html>
